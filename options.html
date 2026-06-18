@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Break Budget — Settings</title>
+<link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="wrap">
+    <h1>Break Budget Tracker</h1>
+    <p class="intro">
+      This extension is locked to
+      <code>interpreterconnect.myllsworld.com</code> and listens for the
+      confirmed agent-state line your platform already logs to the console
+      ("Agent State Changed to ..."). No clicking required anywhere but your
+      own platform.
+    </p>
+
+    <label class="field">
+      <span>Daily budget (minutes)</span>
+      <input type="number" id="budgetMinutes" min="1" max="480" />
+    </label>
+
+    <label class="field">
+      <span>Word(s) that mean "on break"</span>
+      <input type="text" id="breakKeywords" placeholder="e.g. break" />
+      <small>Matched against the part after "Agent State Changed to", e.g. "Unavailable/Break". Comma-separated if more than one.</small>
+    </label>
+
+    <label class="field">
+      <span>Word(s) that mean "on lunch"</span>
+      <input type="text" id="lunchKeywords" placeholder="e.g. lunch" />
+    </label>
+
+    <label class="field">
+      <span>Exact label that means "back to work"</span>
+      <input type="text" id="resumeLabel" placeholder="e.g. available" />
+      <small>Matched exactly (not just contains), so it won't accidentally match "Unavailable/...".</small>
+    </label>
+
+    <button id="saveBtn">Save settings</button>
+    <div id="savedMsg" class="saved-msg"></div>
+
+    <hr />
+
+    <h2>If detection ever stops matching</h2>
+    <p>
+      The platform's site occasionally ships a new build. If a status stops
+      being picked up, open DevTools console on the site, trigger that
+      status, and see exactly what text follows "Agent State Changed to" —
+      then add that word here. The Start Break / Start Lunch / I'm Back
+      buttons in the popup always work as a manual fallback either way.
+    </p>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>
