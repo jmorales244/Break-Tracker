@@ -1,8 +1,6 @@
-// inject-main.js — runs in the page's own JS context (not the isolated
-// content-script world) so it can see console.log calls made by the page's
-// bundle. It does NOT read any application state directly, just watches the
-// text the page already logs, and relays matching lines via postMessage to
-// content.js, which is the only thing with access to extension APIs.
+// inject-main.js — MAIN world (runs inside the page's own JS context).
+// Hooks console.log to intercept agent state lines and forwards them via
+// postMessage to content.js, which has access to chrome.runtime.
 
 (function () {
   if (window.__breakBudgetHooked) return;
@@ -10,25 +8,19 @@
 
   const originalLog = console.log.bind(console);
 
-  function safeStringify(value) {
-    if (typeof value === "string") return value;
-    try {
-      return JSON.stringify(value);
-    } catch (e) {
-      return String(value);
-    }
-  }
-
   console.log = function (...args) {
     try {
-      const line = args.map(safeStringify).join(" ");
+      const line = args.map(a => typeof a === "string" ? a : "").join(" ");
+
+      // "Agent State Changed to Available"
+      // "Agent State Changed to Unavailable/Break"
+      // "Agent State Changed to Unavailable/Lunch"
+      // "Agent State Changed to Unavailable" (bare — login, reject, tab switch…)
       const match = line.match(/Agent State Changed to\s+(.+)$/i);
       if (match) {
-        window.postMessage({ __breakBudget: true, newState: match[1].trim() }, "*");
+        window.postMessage({ __breakBudget: true, event: "stateChange", state: match[1].trim() }, "*");
       }
-    } catch (e) {
-      // Never let this hook break the page's own logging.
-    }
+    } catch (_) {}
     return originalLog(...args);
   };
 })();

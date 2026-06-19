@@ -7,37 +7,58 @@
 </head>
 <body>
   <div class="card">
+
     <header>
       <span class="status-dot" id="statusDot"></span>
-      <span class="status-label" id="statusLabel">Working</span>
+      <span class="status-label" id="statusLabel">Not started</span>
       <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
     </header>
 
-    <div class="ring-wrap">
-      <svg viewBox="0 0 120 120" class="ring">
-        <circle cx="60" cy="60" r="50" class="ring-bg" />
-        <circle cx="60" cy="60" r="50" class="ring-fg" id="ringFg" />
-      </svg>
-      <div class="ring-center">
-        <div class="time-left" id="timeLeft">50:00</div>
-        <div class="time-caption">left today</div>
+    <!-- WORK TIMER section -->
+    <section class="section work-section">
+      <div class="section-label">ONLINE TIME</div>
+      <div class="work-row">
+        <div class="big-timer" id="workTimer">0:00:00</div>
+        <div class="goal-badge" id="goalBadge">/ 7h 10m</div>
       </div>
-    </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="workFill"></div>
+        </div>
+        <div class="progress-pct" id="workPct">0%</div>
+      </div>
+    </section>
 
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-value" id="usedToday">0:00</div>
-        <div class="stat-label">used today</div>
+    <div class="divider"></div>
+
+    <!-- BREAK BUDGET section -->
+    <section class="section break-section">
+      <div class="section-label">BREAK BUDGET</div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120" class="ring">
+          <circle cx="60" cy="60" r="50" class="ring-bg" />
+          <circle cx="60" cy="60" r="50" class="ring-fg" id="ringFg" />
+        </svg>
+        <div class="ring-center">
+          <div class="time-left" id="breakTimeLeft">50:00</div>
+          <div class="time-caption">remaining</div>
+        </div>
       </div>
-      <div class="stat">
-        <div class="stat-value" id="budgetTotal">50:00</div>
-        <div class="stat-label">daily budget</div>
+      <div class="break-stats">
+        <div class="stat">
+          <div class="stat-value" id="usedToday">0:00</div>
+          <div class="stat-label">used</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="budgetTotal">50:00</div>
+          <div class="stat-label">budget</div>
+        </div>
       </div>
-    </div>
+    </section>
 
     <div class="actions" id="actions"></div>
 
-    <button class="reset-link" id="resetBtn">Reset today's budget</button>
+    <button class="reset-link" id="resetBtn">Reset break budget</button>
   </div>
   <script src="popup.js"></script>
 </body>

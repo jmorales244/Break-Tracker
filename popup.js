@@ -1,25 +1,33 @@
-const CIRC = 2 * Math.PI * 50; // 314.159...
+const CIRC = 2 * Math.PI * 50; // 314.159
 
-const statusDot = document.getElementById("statusDot");
-const statusLabel = document.getElementById("statusLabel");
-const timeLeft = document.getElementById("timeLeft");
-const usedToday = document.getElementById("usedToday");
-const budgetTotal = document.getElementById("budgetTotal");
-const ringFg = document.getElementById("ringFg");
-const actions = document.getElementById("actions");
-const resetBtn = document.getElementById("resetBtn");
-const settingsBtn = document.getElementById("settingsBtn");
+// Elements
+const statusDot     = document.getElementById("statusDot");
+const statusLabel   = document.getElementById("statusLabel");
+const workTimer     = document.getElementById("workTimer");
+const goalBadge     = document.getElementById("goalBadge");
+const workFill      = document.getElementById("workFill");
+const workPct       = document.getElementById("workPct");
+const breakTimeLeft = document.getElementById("breakTimeLeft");
+const ringFg        = document.getElementById("ringFg");
+const usedToday     = document.getElementById("usedToday");
+const budgetTotal   = document.getElementById("budgetTotal");
+const actions       = document.getElementById("actions");
+const resetBtn      = document.getElementById("resetBtn");
+const settingsBtn   = document.getElementById("settingsBtn");
 
-function fmt(seconds) {
-  const s = Math.max(0, Math.round(seconds));
-  const m = Math.floor(s / 60);
+function fmtHMS(seconds) {
+  const s = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
   const r = s % 60;
-  return `${m}:${String(r).padStart(2, "0")}`;
+  return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
 }
 
-function fmtSigned(seconds) {
-  const sign = seconds < 0 ? "-" : "";
-  return sign + fmt(Math.abs(seconds));
+function fmtMS(seconds) {
+  const s = Math.floor(Math.abs(seconds));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return (seconds < 0 ? "-" : "") + `${m}:${String(r).padStart(2, "0")}`;
 }
 
 function send(type) {
@@ -27,57 +35,104 @@ function send(type) {
 }
 
 async function render() {
-  const { cfg, state, used } = await send("getStatus");
-  const budgetSeconds = cfg.budgetMinutes * 60;
-  const remaining = budgetSeconds - used;
-  const fraction = Math.min(1, Math.max(0, used / budgetSeconds));
+  const { cfg, state, used, workUsed } = await send("getStatus");
 
+  const budgetSec = cfg.budgetMinutes * 60;
+  const goalSec   = cfg.workGoalSeconds;
+  const remaining = budgetSec - used;
+
+  // ── Work timer ──────────────────────────────────────────────────────────────
+  workTimer.textContent = fmtHMS(workUsed);
+
+  const goalH = Math.floor(goalSec / 3600);
+  const goalM = Math.floor((goalSec % 3600) / 60);
+  goalBadge.textContent = `/ ${goalH}h ${goalM}m`;
+
+  const pct = Math.min(100, Math.round((workUsed / goalSec) * 100));
+  workFill.style.width = pct + "%";
+  workFill.className = "progress-bar-fill" + (pct >= 100 ? " red" : pct >= 80 ? " amber" : "");
+  workPct.textContent = pct + "%";
+
+  // ── Break ring ──────────────────────────────────────────────────────────────
+  const fraction = Math.min(1, Math.max(0, used / budgetSec));
   ringFg.setAttribute("stroke-dashoffset", String(CIRC * fraction));
-  ringFg.style.stroke = remaining <= 10 * 60
-    ? "var(--red)"
-    : remaining <= 20 * 60
-      ? "var(--amber)"
-      : "var(--green)";
+  ringFg.style.stroke = remaining <= 0 ? "var(--red)"
+    : remaining <= 600  ? "var(--red)"
+    : remaining <= 1200 ? "var(--amber)"
+    : "var(--amber)";
 
-  timeLeft.textContent = fmtSigned(remaining);
-  usedToday.textContent = fmt(used);
-  budgetTotal.textContent = fmt(budgetSeconds);
+  breakTimeLeft.textContent = fmtMS(remaining);
+  usedToday.textContent     = fmtMS(used);
+  budgetTotal.textContent   = fmtMS(budgetSec);
 
+  // ── Status header ───────────────────────────────────────────────────────────
   statusDot.className = "status-dot";
-  if (state.sessionStart) statusDot.classList.add("break");
+  if (state.loggedOut) {
+    statusDot.classList.add("out");
+    statusLabel.textContent = "Logged out";
+  } else if (state.sessionType === "break") {
+    statusDot.classList.add("break");
+    statusLabel.textContent = "On break";
+  } else if (state.sessionType === "lunch") {
+    statusDot.classList.add("break");
+    statusLabel.textContent = "On lunch";
+  } else if (state.workSessionStart) {
+    statusDot.classList.add("working");
+    statusLabel.textContent = "Working — Available";
+  } else if (state.workStarted) {
+    statusDot.classList.add("working");
+    statusLabel.textContent = "Working — Unavailable";
+  } else {
+    statusLabel.textContent = "Not started";
+  }
+
   if (remaining <= 0) statusDot.classList.add("over");
 
-  if (state.sessionType === "break") statusLabel.textContent = "On break";
-  else if (state.sessionType === "lunch") statusLabel.textContent = "On lunch";
-  else statusLabel.textContent = "Working";
-
-  renderActions(Boolean(state.sessionStart));
+  renderActions(state);
 }
 
-function renderActions(inSession) {
+function renderActions(state) {
   actions.innerHTML = "";
-  if (inSession) {
+
+  if (state.loggedOut) {
+    // Nothing to show — shift is over.
+    return;
+  }
+
+  if (state.sessionStart) {
+    // Mid break/lunch — only "I'm back"
     const btn = document.createElement("button");
     btn.className = "primary";
     btn.textContent = "I'm back";
     btn.onclick = async () => { await send("resume"); render(); };
     actions.appendChild(btn);
   } else {
-    const breakBtn = document.createElement("button");
-    breakBtn.textContent = "Start break";
-    breakBtn.onclick = async () => { await send("startBreak"); render(); };
+    // Manual fallbacks
+    const bBreak = document.createElement("button");
+    bBreak.textContent = "Start break";
+    bBreak.onclick = async () => { await send("startBreak"); render(); };
 
-    const lunchBtn = document.createElement("button");
-    lunchBtn.textContent = "Start lunch";
-    lunchBtn.onclick = async () => { await send("startLunch"); render(); };
+    const bLunch = document.createElement("button");
+    bLunch.textContent = "Start lunch";
+    bLunch.onclick = async () => { await send("startLunch"); render(); };
 
-    actions.appendChild(breakBtn);
-    actions.appendChild(lunchBtn);
+    const bAvail = document.createElement("button");
+    bAvail.className = "primary";
+    bAvail.textContent = state.workStarted ? "Go Available" : "Start shift";
+    bAvail.onclick = async () => {
+      await send("available");
+      await send("resume");
+      render();
+    };
+
+    actions.appendChild(bBreak);
+    actions.appendChild(bLunch);
+    actions.appendChild(bAvail);
   }
 }
 
 resetBtn.onclick = async () => {
-  if (confirm("Reset today's used break time back to 0?")) {
+  if (confirm("Reset today's break time back to 0?")) {
     await send("manualReset");
     render();
   }

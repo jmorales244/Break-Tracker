@@ -1,170 +1,169 @@
 :root {
-  --navy: #0f1c2e;
+  --navy:   #0f1c2e;
   --navy-2: #15273f;
-  --amber: #f2a65a;
-  --green: #2e9e5b;
-  --red: #d93025;
-  --ink: #eaeff5;
-  --muted: #7c8da6;
-  --ring-track: #25395320;
+  --navy-3: #1e3554;
+  --amber:  #f2a65a;
+  --green:  #2e9e5b;
+  --red:    #d93025;
+  --ink:    #eaeff5;
+  --muted:  #7c8da6;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  margin: 0;
   width: 300px;
   background: var(--navy);
   font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
   color: var(--ink);
 }
 
-.card {
-  padding: 16px 18px 18px;
-}
+.card { padding: 14px 16px 16px; }
 
+/* ── Header ── */
 header {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .status-dot {
-  width: 9px;
-  height: 9px;
+  width: 9px; height: 9px;
   border-radius: 50%;
-  background: var(--green);
+  background: var(--muted);
   flex-shrink: 0;
 }
+.status-dot.working { background: var(--green); }
+.status-dot.break   { background: var(--amber); animation: pulse 1.4s infinite; }
+.status-dot.over    { background: var(--red);   animation: pulse 0.8s infinite; }
+.status-dot.out     { background: var(--muted); }
 
-.status-dot.break { background: var(--amber); }
-.status-dot.over { background: var(--red); }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
 
 .status-label {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  flex: 1;
+  font-size: 12.5px; font-weight: 600;
+  letter-spacing: 0.03em; flex: 1;
 }
 
 .icon-btn {
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 15px;
-  cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 6px;
+  background: none; border: none;
+  color: var(--muted); font-size: 15px;
+  cursor: pointer; padding: 2px 4px; border-radius: 6px;
 }
 .icon-btn:hover { color: var(--ink); background: var(--navy-2); }
 
+/* ── Sections ── */
+.section { margin-bottom: 10px; }
+
+.section-label {
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em;
+  color: var(--muted); margin-bottom: 7px;
+}
+
+.divider {
+  height: 1px; background: var(--navy-3); margin: 12px 0;
+}
+
+/* ── Work timer ── */
+.work-row {
+  display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px;
+}
+
+.big-timer {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 32px; font-weight: 600; letter-spacing: 0.01em;
+}
+
+.goal-badge {
+  font-size: 12px; color: var(--muted); font-weight: 500;
+}
+
+.progress-bar-wrap {
+  display: flex; align-items: center; gap: 8px;
+}
+
+.progress-bar-track {
+  flex: 1; height: 6px;
+  background: var(--navy-2); border-radius: 99px; overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%; width: 0%;
+  background: var(--green); border-radius: 99px;
+  transition: width 0.6s ease, background 0.3s;
+}
+.progress-bar-fill.amber { background: var(--amber); }
+.progress-bar-fill.red   { background: var(--red); }
+
+.progress-pct {
+  font-size: 11px; color: var(--muted);
+  min-width: 32px; text-align: right;
+}
+
+/* ── Break ring ── */
 .ring-wrap {
-  position: relative;
-  width: 156px;
-  height: 156px;
-  margin: 6px auto 14px;
+  position: relative; width: 130px; height: 130px; margin: 0 auto 10px;
 }
 
 .ring { width: 100%; height: 100%; transform: rotate(-90deg); }
 
-.ring-bg {
-  fill: none;
-  stroke: var(--navy-2);
-  stroke-width: 10;
-}
-
+.ring-bg { fill: none; stroke: var(--navy-2); stroke-width: 10; }
 .ring-fg {
-  fill: none;
-  stroke: var(--amber);
-  stroke-width: 10;
+  fill: none; stroke: var(--amber); stroke-width: 10;
   stroke-linecap: round;
-  stroke-dasharray: 314.16;
-  stroke-dashoffset: 0;
+  stroke-dasharray: 314.16; stroke-dashoffset: 0;
   transition: stroke-dashoffset 0.4s ease, stroke 0.3s ease;
 }
 
 .ring-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
 }
 
 .time-left {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-size: 24px; font-weight: 600;
 }
 
 .time-caption {
-  font-size: 10.5px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-top: 2px;
+  font-size: 9.5px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px;
 }
 
-.stats {
-  display: flex;
-  justify-content: space-around;
-  margin-bottom: 14px;
+.break-stats {
+  display: flex; justify-content: space-around;
+  margin-bottom: 4px;
 }
 
 .stat { text-align: center; }
-
 .stat-value {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px; font-weight: 600;
 }
+.stat-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-.stat-label {
-  font-size: 10px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-top: 2px;
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
-}
+/* ── Actions ── */
+.actions { display: flex; gap: 8px; margin: 10px 0 6px; }
 
 .actions button {
-  flex: 1;
-  border: 1px solid var(--navy-2);
-  background: var(--navy-2);
-  color: var(--ink);
-  border-radius: 8px;
-  padding: 9px 6px;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
+  flex: 1; border: 1px solid var(--navy-3);
+  background: var(--navy-2); color: var(--ink);
+  border-radius: 8px; padding: 8px 6px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
 }
-
 .actions button.primary {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: #1a1206;
+  background: var(--amber); border-color: var(--amber); color: #1a1206;
 }
-
-.actions button:hover { filter: brightness(1.1); }
+.actions button:hover { filter: brightness(1.12); }
 
 .reset-link {
-  display: block;
-  width: 100%;
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 11.5px;
-  text-align: center;
-  cursor: pointer;
-  padding: 4px 0 0;
+  display: block; width: 100%;
+  background: none; border: none; color: var(--muted);
+  font-size: 11px; text-align: center; cursor: pointer; padding: 4px 0 0;
 }
 .reset-link:hover { color: var(--ink); }

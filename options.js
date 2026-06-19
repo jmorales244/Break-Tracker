@@ -1,46 +1,27 @@
-const DEFAULTS = {
-  budgetMinutes: 50,
-  breakKeywords: ["break"],
-  lunchKeywords: ["lunch"],
-  resumeLabel: "available"
-};
+const DEFAULTS = { budgetMinutes: 50, workGoalSeconds: 25798, dailyResetHour: 12 };
 
 const els = {
-  budgetMinutes: document.getElementById("budgetMinutes"),
-  breakKeywords: document.getElementById("breakKeywords"),
-  lunchKeywords: document.getElementById("lunchKeywords"),
-  resumeLabel: document.getElementById("resumeLabel"),
-  saveBtn: document.getElementById("saveBtn"),
-  savedMsg: document.getElementById("savedMsg")
+  budgetMinutes:  document.getElementById("budgetMinutes"),
+  workGoalHours:  document.getElementById("workGoalHours"),
+  dailyResetHour: document.getElementById("dailyResetHour"),
+  saveBtn:        document.getElementById("saveBtn"),
+  savedMsg:       document.getElementById("savedMsg")
 };
-
-function toCsv(arr) {
-  return (arr || []).join(", ");
-}
-
-function fromCsv(str) {
-  return str
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-}
 
 async function load() {
   const cfg = await chrome.storage.sync.get(DEFAULTS);
-  els.budgetMinutes.value = cfg.budgetMinutes;
-  els.breakKeywords.value = toCsv(cfg.breakKeywords);
-  els.lunchKeywords.value = toCsv(cfg.lunchKeywords);
-  els.resumeLabel.value = cfg.resumeLabel;
+  els.budgetMinutes.value  = cfg.budgetMinutes;
+  els.workGoalHours.value  = (cfg.workGoalSeconds / 3600).toFixed(3);
+  els.dailyResetHour.value = cfg.dailyResetHour;
 }
 
 async function save() {
-  const cfg = {
-    budgetMinutes: Math.max(1, Number(els.budgetMinutes.value) || DEFAULTS.budgetMinutes),
-    breakKeywords: fromCsv(els.breakKeywords.value),
-    lunchKeywords: fromCsv(els.lunchKeywords.value),
-    resumeLabel: (els.resumeLabel.value || "available").trim().toLowerCase()
-  };
-  await chrome.storage.sync.set(cfg);
+  const hours = parseFloat(els.workGoalHours.value) || 7.166;
+  await chrome.storage.sync.set({
+    budgetMinutes:  Math.max(1, parseInt(els.budgetMinutes.value) || 50),
+    workGoalSeconds: Math.round(hours * 3600),
+    dailyResetHour:  Math.min(23, Math.max(0, parseInt(els.dailyResetHour.value) || 12))
+  });
   els.savedMsg.textContent = "Saved ✓";
   setTimeout(() => (els.savedMsg.textContent = ""), 1800);
 }
